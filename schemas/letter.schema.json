@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Movalution Letter Source",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "source",
+    "defaultVisible",
+    "defaultVariantId",
+    "variants"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "type": "string",
+      "const": "0.0.1"
+    },
+    "source": {
+      "$ref": "#/$defs/sourcePair"
+    },
+    "defaultVisible": {
+      "type": "boolean"
+    },
+    "defaultVariantId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "variants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/variant"
+      }
+    }
+  },
+  "$defs": {
+    "sourcePair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lower",
+        "upper"
+      ],
+      "properties": {
+        "lower": {
+          "$ref": "#/$defs/sourceValue"
+        },
+        "upper": {
+          "$ref": "#/$defs/sourceValue"
+        }
+      }
+    },
+    "targetPair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lower",
+        "upper"
+      ],
+      "properties": {
+        "lower": {
+          "$ref": "#/$defs/targetValue"
+        },
+        "upper": {
+          "$ref": "#/$defs/targetValue"
+        }
+      }
+    },
+    "sourceValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "codePoints"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1
+        },
+        "codePoints": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "$ref": "#/$defs/unicodeCodePoint"
+          }
+        }
+      }
+    },
+    "targetValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "codePoints"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "codePoints": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/unicodeCodePoint"
+          }
+        }
+      }
+    },
+    "unicodeCodePoint": {
+      "type": "string",
+      "pattern": "^U\\+[0-9A-F]{4,6}$"
+    },
+    "variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "target"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "target": {
+          "$ref": "#/$defs/targetPair"
+        }
+      }
+    }
+  }
+}

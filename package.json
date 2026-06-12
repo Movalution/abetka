@@ -1,0 +1,26 @@
+{
+  "name": "abetka",
+  "version": "0.0.1",
+  "scripts": {
+    "types:generate:abetka": "json2ts -i schemas/abetka.schema.json -o types/generated/abetka.ts",
+    "types:generate:letter": "json2ts -i schemas/letter.schema.json -o types/generated/letter.ts",
+    "types:generate": "pnpm types:generate:abetka && pnpm types:generate:letter",
+    "build": " tsx scripts/build.ts"
+  },
+  "license": "ISC",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^11.2.2",
+      "onFail": "download"
+    }
+  },
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "^25.9.1",
+    "ajv": "^8.20.0",
+    "json-schema-to-typescript": "^15.0.4",
+    "tsx": "^4.22.3",
+    "typescript": "^6.0.3"
+  }
+}

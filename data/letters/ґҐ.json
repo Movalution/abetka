@@ -1,0 +1,39 @@
+{
+    "$schema": "../../schemas/letter.schema.json",
+    "schemaVersion": "0.0.1",
+    "source": {
+        "lower": {
+            "value": "ґ",
+            "codePoints": [
+                "U+0491"
+            ]
+        },
+        "upper": {
+            "value": "Ґ",
+            "codePoints": [
+                "U+0490"
+            ]
+        }
+    },
+    "defaultVisible": false,
+    "defaultVariantId": "g",
+    "variants": [
+        {
+            "id": "g",
+            "target": {
+                "lower": {
+                    "value": "g",
+                    "codePoints": [
+                        "U+0067"
+                    ]
+                },
+                "upper": {
+                    "value": "G",
+                    "codePoints": [
+                        "U+0047"
+                    ]
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Movalution Abetka",
+  "description": "Public generated alphabet file for Movalution.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "abetkaVersion",
+    "conversion",
+    "alphabet",
+    "map"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./schemas/abetka.schema.json"
+    },
+    "schemaVersion": {
+      "type": "string",
+      "const": "0.0.1"
+    },
+    "abetkaVersion": {
+      "type": "string",
+      "pattern": "^(draft|\\d+\\.\\d+\\.\\d+)$"
+    },
+    "conversion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "const": "uk-cyrl"
+        },
+        "to": {
+          "type": "string",
+          "const": "uk-movalution-latn"
+        }
+      }
+    },
+    "alphabet": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/letterMapping"
+      }
+    },
+    "map": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 8
+      }
+    }
+  },
+  "$defs": {
+    "letterMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "target"
+      ],
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/casePair"
+        },
+        "target": {
+          "$ref": "#/$defs/casePair"
+        }
+      }
+    },
+    "casePair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lower",
+        "upper"
+      ],
+      "properties": {
+        "lower": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "upper": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+    "$schema": "../../schemas/letter.schema.json",
+    "schemaVersion": "0.0.1",
+    "source": {
+        "lower": {
+            "value": "ї",
+            "codePoints": [
+                "U+0457"
+            ]
+        },
+        "upper": {
+            "value": "Ї",
+            "codePoints": [
+                "U+0407"
+            ]
+        }
+    },
+    "defaultVisible": true,
+    "defaultVariantId": "yi",
+    "variants": [
+        {
+            "id": "yi",
+            "target": {
+                "lower": {
+                    "value": "yi",
+                    "codePoints": [
+                        "U+0079",
+                        "U+0069"
+                    ]
+                },
+                "upper": {
+                    "value": "Yi",
+                    "codePoints": [
+                        "U+0059",
+                        "U+0069"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "latin-i-diaeresis",
+            "target": {
+                "lower": {
+                    "value": "ï",
+                    "codePoints": [
+                        "U+00EF"
+                    ]
+                },
+                "upper": {
+                    "value": "Ï",
+                    "codePoints": [
+                        "U+00CF"
+                    ]
+                }
+            }
+        }
+    ]
+}

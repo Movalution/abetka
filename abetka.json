@@ -1,0 +1,49 @@
+{
+  "$schema": "./schemas/abetka.schema.json",
+  "schemaVersion": "0.0.1",
+  "abetkaVersion": "draft",
+  "conversion": {
+    "from": "uk-cyrl",
+    "to": "uk-movalution-latn"
+  },
+  "alphabet": [
+    {
+      "source": {
+        "lower": "а",
+        "upper": "А"
+      },
+      "target": {
+        "lower": "a",
+        "upper": "A"
+      }
+    },
+    {
+      "source": {
+        "lower": "ї",
+        "upper": "Ї"
+      },
+      "target": {
+        "lower": "yi",
+        "upper": "Yi"
+      }
+    },
+    {
+      "source": {
+        "lower": "ґ",
+        "upper": "Ґ"
+      },
+      "target": {
+        "lower": "g",
+        "upper": "G"
+      }
+    }
+  ],
+  "map": {
+    "а": "a",
+    "А": "A",
+    "ї": "yi",
+    "Ї": "Yi",
+    "ґ": "g",
+    "Ґ": "G"
+  }
+}
