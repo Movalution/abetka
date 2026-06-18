@@ -26,24 +26,12 @@
         "lower": "yi",
         "upper": "Yi"
       }
-    },
-    {
-      "source": {
-        "lower": "ґ",
-        "upper": "Ґ"
-      },
-      "target": {
-        "lower": "g",
-        "upper": "G"
-      }
     }
   ],
   "map": {
     "а": "a",
     "А": "A",
     "ї": "yi",
-    "Ї": "Yi",
-    "ґ": "g",
-    "Ґ": "G"
+    "Ї": "Yi"
   }
 }

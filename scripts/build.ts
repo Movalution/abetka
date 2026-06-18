@@ -41,7 +41,7 @@ const main = async () => {
     .filter((fileName: string) => fileName.endsWith('.json'))
     .sort()
 
-  const letters: MovalutionLetterSource[] = []
+  const allLetters: MovalutionLetterSource[] = []
 
   for (const fileName of letterFiles) {
     const filePath = path.join(lettersDir, fileName)
@@ -49,8 +49,11 @@ const main = async () => {
 
     assertValid(validateLetter, letter, `Invalid letter file: ${filePath}`)
 
-    letters.push(letter)
+    allLetters.push(letter)
   }
+
+  const letters = allLetters.filter((letter) => letter.defaultVisible)
+
   const map: Record<string, string> = {}
 
   for (const letter of letters) {
