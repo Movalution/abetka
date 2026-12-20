@@ -34,6 +34,50 @@ data/letters/*.json ──▶ scripts/build.ts ─────┴──▶ abetk
 4. **`types/generated/`** — TypeScript types generated from the schemas; do not edit by hand. Regenerate with `pnpm types:generate` after any schema change, since `build.ts` imports these types.
 5. **`abetka.json`** — the generated public artifact, committed to the repo. Never edit it directly; change the letter files or schemas and rebuild.
 
+## Releases (decided, not built yet)
+
+This is the part of the flow the user has decided; **everything else is open — ask, never fill the
+gaps yourself** (how votes and proposals are stored, the cron's exact time and period, what the
+log holds, how votes become a winner: the community decides).
+
+- **`main` is the draft: the latest, current data.** It holds users' votes and proposed variants
+  and the current period's statistics (a period is not necessarily a day). The website works with
+  the draft.
+- **A scheduled job closes a period:** it counts the votes and builds a new `abetka.json`. It
+  commits it with all the maps and a hash of the result; **an identical result makes no new
+  release**, so not every period produces one.
+- **A new `abetka.json` gets a git tag.** Each tag carries its own `abetka.json`; tagging leaves
+  the draft as it is. The tags are the alphabet's versions: apps can offer a version select to
+  show how the result changed, and the frontend shows which alphabet version it runs on, like the
+  contracts version.
+
+## Accounts (in development)
+
+Decided, not built yet; the file's structure is open and will change — ask before shaping it.
+
+- **One file per logged-in account** in the draft, named `<AccountId>.json` (the HMAC id from
+  movalu-ws). Proposed home: `data/accounts/<first 2 characters of the id>/<AccountId>.json`, so no
+  folder grows too large.
+- It holds the person's display name, the masked email and, later, their votes by letter. Files are
+  written by the server's write process (movalu-ws), never by hand.
+- **Public on purpose — that is how votes are verifiable.** A person votes, opens their file here
+  and sees the vote counted; they recognise it by their email mask. The id is an HMAC with a
+  server secret and reveals nothing. Withdrawing a vote is a change in the same file.
+
+## Proposed variants (in development)
+
+Decided, not built yet; ask before filling a gap. What becomes of a proposal is for the community.
+
+- **A letter's file says whether variants may be proposed for it** (a field in
+  `letter.schema.json`, not added yet).
+- **A proposal is a GitHub issue here,** opened by hand or by the site (movalu-ws's write process,
+  through its queue). The issue carries only the letter and the variant — not who, when or why.
+- **A GitHub Action checks every new issue:** one with a letter and a variant passes, anything
+  else is deleted; a duplicate is set aside or otherwise handled. It never commits.
+- One variant per person per letter: the account file holds the variant and its issue's number
+  against the letter, and a new proposal replaces it. The file never reflects the issue's fate
+  (accepted, rejected, deleted); whoever wants it follows the issue.
+
 ## Conventions and constraints
 
 - Adding a letter = adding one file to `data/letters/` matching `letter.schema.json`, then running `pnpm build`. Every character value must carry its exact Unicode codePoints; source values are exactly 1 char, target values 1–8 chars.
