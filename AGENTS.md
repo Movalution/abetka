@@ -40,9 +40,13 @@ This is the part of the flow the user has decided; **everything else is open —
 gaps yourself** (how votes and proposals are stored, the cron's exact time and period, what the
 log holds, how votes become a winner: the community decides).
 
-- **`main` is the draft: the latest, current data.** It holds users' votes and proposed variants
-  and the current period's statistics (a period is not necessarily a day). The website works with
-  the draft.
+- **The draft is the latest, current data:** `main` while the system is being built, a `draft`
+  branch in production. It holds users' votes and proposed variants and the current period's
+  statistics (a period is not necessarily a day). The website works with the draft. Today's letter
+  files and schemas are development data and will be rewritten (e.g. variants become optional).
+- **The alphabet starts empty of replacements:** the first release has only the Cyrillic letters.
+  The rule for converters (to be documented on the site): a letter with no variants is not
+  replaced.
 - **A scheduled job closes a period:** it counts the votes and builds a new `abetka.json`. It
   commits it with all the maps and a hash of the result; **an identical result makes no new
   release**, so not every period produces one.
@@ -50,6 +54,9 @@ log holds, how votes become a winner: the community decides).
   the draft as it is. The tags are the alphabet's versions: apps can offer a version select to
   show how the result changed, and the frontend shows which alphabet version it runs on, like the
   contracts version.
+- **Tags version the alphabet only:** major — the schema changed; minor — a letter or variant was
+  added or removed (CI may tag it); patch — a change inside files, such as a new winner (the
+  scheduled job). Accounts, statistics and other changes never tag.
 
 ## Accounts (in development)
 
@@ -71,18 +78,20 @@ Decided, not built yet; ask before filling a gap. What becomes of a proposal is 
 - **A letter's file says whether variants may be proposed for it** (a field in
   `letter.schema.json`, not added yet).
 - **A proposal is a GitHub issue here,** opened by hand or by the site (movalu-ws's write process,
-  through its queue): add a variant, remove a variant, or remove the letter. Labels give the letter
+  through its queue): add a letter, add a variant, remove a variant, or remove the letter. Labels give the letter
   and the kind; the title and description repeat them. Nothing about who, when or why.
-- **A GitHub Action checks every new issue:** a well-formed one passes, anything else is deleted;
-  a duplicate is set aside or otherwise handled. It never commits.
+- **A CI agent handles every new issue:** a well-formed one passes, anything else is deleted; a
+  duplicate is set aside or otherwise handled. It does an accepted one itself or hands it to
+  another agent: a branch and a PR, which **only the repo owner merges**. After the merge an issue
+  labelled for a new tag is opened, and the CI agent tags the release (minor).
 - **A variant in a letter's file keeps its history:** the issue that added it (if any), the issue
   that removed it, and a status. A removed variant stays in the file with a removed status.
 - **One decision per person per letter:** a vote for an existing variant, their own variant, or
   removing the letter where the letter allows it; a new one replaces the old, whatever its kind.
   The account file holds it (with the issue number for a proposal) and never reflects the issue's
   fate (accepted, rejected, deleted); whoever wants it follows the issue.
-- Later, not decided: who sets a variant's status and when; how adding or removing variants ties
-  to the schema version, which bumps the tag's major number.
+- Later, not decided: who sets a variant's status and when; whether a new letter's file keeps its
+  issue number; how a letter without variants looks in `abetka.json`.
 
 ## Conventions and constraints
 
