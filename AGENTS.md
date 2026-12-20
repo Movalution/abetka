@@ -71,12 +71,18 @@ Decided, not built yet; ask before filling a gap. What becomes of a proposal is 
 - **A letter's file says whether variants may be proposed for it** (a field in
   `letter.schema.json`, not added yet).
 - **A proposal is a GitHub issue here,** opened by hand or by the site (movalu-ws's write process,
-  through its queue). The issue carries only the letter and the variant — not who, when or why.
-- **A GitHub Action checks every new issue:** one with a letter and a variant passes, anything
-  else is deleted; a duplicate is set aside or otherwise handled. It never commits.
-- One variant per person per letter: the account file holds the variant and its issue's number
-  against the letter, and a new proposal replaces it. The file never reflects the issue's fate
-  (accepted, rejected, deleted); whoever wants it follows the issue.
+  through its queue): add a variant, remove a variant, or remove the letter. Labels give the letter
+  and the kind; the title and description repeat them. Nothing about who, when or why.
+- **A GitHub Action checks every new issue:** a well-formed one passes, anything else is deleted;
+  a duplicate is set aside or otherwise handled. It never commits.
+- **A variant in a letter's file keeps its history:** the issue that added it (if any), the issue
+  that removed it, and a status. A removed variant stays in the file with a removed status.
+- **One decision per person per letter:** a vote for an existing variant, their own variant, or
+  removing the letter where the letter allows it; a new one replaces the old, whatever its kind.
+  The account file holds it (with the issue number for a proposal) and never reflects the issue's
+  fate (accepted, rejected, deleted); whoever wants it follows the issue.
+- Later, not decided: who sets a variant's status and when; how adding or removing variants ties
+  to the schema version, which bumps the tag's major number.
 
 ## Conventions and constraints
 
