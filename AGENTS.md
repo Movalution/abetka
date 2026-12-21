@@ -19,6 +19,7 @@ pnpm schema:bump           # after a hand-edited schema: next major schemaVersio
 pnpm schema:lint           # check data files against the schemas; --fix repairs what it can
 pnpm account:create <accountId> <name> <emailMask>   # new account file
 pnpm account:name <accountId> <name> <emailMask>     # change the name, store the current mask
+pnpm -s apply < batch.json                           # run a JSON batch of the commands above; prints a result per item
 pnpm test                  # unit tests
 ```
 
@@ -48,18 +49,17 @@ log holds, how votes become a winner: the community decides).
 
 - **The draft is the latest, current data:** `main` while the system is being built, a `draft`
   branch in production. It holds users' votes and proposed variants and the current period's
-  statistics (a period is not necessarily a day). The website works with the draft. Today's letter
+  statistics (a period is not necessarily a day). Today's letter
   files and schemas are development data and will be rewritten (e.g. variants become optional).
 - **The alphabet starts empty of replacements:** the first release has only the Cyrillic letters.
-  The rule for converters (to be documented on the site): a letter with no variants is not
+  The rule for converters (to be documented): a letter with no variants is not
   replaced.
 - **A scheduled job closes a period:** it counts the votes and builds a new `abetka.json`. It
   commits it with all the maps and a hash of the result; **an identical result makes no new
   release**, so not every period produces one.
 - **A new `abetka.json` gets a git tag.** Each tag carries its own `abetka.json`; tagging leaves
   the draft as it is. The tags are the alphabet's versions: apps can offer a version select to
-  show how the result changed, and the frontend shows which alphabet version it runs on, like the
-  contracts version.
+  show how the result changed.
 - **Tags version the alphabet only:** major — the schema changed; minor — a letter or variant was
   added or removed (CI may tag it); patch — a change inside files, such as a new winner (the
   scheduled job). Accounts, statistics and other changes never tag.
@@ -68,15 +68,15 @@ log holds, how votes become a winner: the community decides).
 
 Decided, not built yet; the file's structure is open and will change — ask before shaping it.
 
-- **One file per logged-in account** in the draft (the HMAC id from movalu-ws): the id's first two
+- **One file per logged-in account** in the draft (its id is 64 lowercase hex characters): the id's first two
   characters are two folders and the rest is the file name, so `qweasd…` is
   `data/accounts/q/w/easd….json`. No folder grows too large; the id is the path without
   slashes. Shape: `schemas/account.schema.json` (a first draft).
 - It holds the person's display name, the masked email and, later, their votes by letter. Files are
-  written by the server's write process (movalu-ws), never by hand.
+  written only through the account scripts (`pnpm -s apply`), never by hand.
 - **Public on purpose — that is how votes are verifiable.** A person votes, opens their file here
-  and sees the vote counted; they recognise it by their email mask. The id is an HMAC with a
-  server secret and reveals nothing. Withdrawing a vote is a change in the same file.
+  and sees the vote counted; they recognise it by their email mask. The id reveals nothing
+  about the person. Withdrawing a vote is a change in the same file.
 
 ## Proposed variants (in development)
 
@@ -84,8 +84,7 @@ Decided, not built yet; ask before filling a gap. What becomes of a proposal is 
 
 - **A letter's file says whether variants may be proposed for it** (a field in
   `letter.schema.json`, not added yet).
-- **A proposal is a GitHub issue here,** opened by hand or by the site (movalu-ws's write process,
-  through its queue): add a letter, add a variant, remove a variant, or remove the letter. Labels give the letter
+- **A proposal is a GitHub issue here,** opened by hand or by a script: add a letter, add a variant, remove a variant, or remove the letter. Labels give the letter
   and the kind; the title and description repeat them. Nothing about who, when or why.
 - **A CI agent handles every new issue:** a well-formed one passes, anything else is deleted; a
   duplicate is set aside or otherwise handled. It does an accepted one itself or hands it to
@@ -102,6 +101,8 @@ Decided, not built yet; ask before filling a gap. What becomes of a proposal is 
 
 ## Conventions and constraints
 
+- **abetka knows nothing about the apps that use it** (a server, a website): never name them in
+  code, schemas, skills or docs here. Scripts take plain arguments or JSON and print results.
 - Adding a letter = adding one file to `data/letters/` matching `letter.schema.json`, then running `pnpm build`. Every character value must carry its exact Unicode codePoints; source values are exactly 1 char, target values 1–8 chars.
 - Variant ids are kebab-case (`^[a-z0-9][a-z0-9-]*$`), e.g. `yi`, `latin-i-diaeresis`.
 - The build fails on duplicate source letters and on a `defaultVariantId` that doesn't match any variant — mapping conflicts (e.g. the contested `Ґ`/`Г` → `G` question) are meant to be surfaced, not silently resolved.

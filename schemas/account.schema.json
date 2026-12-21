@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Movalution Account",
-  "description": "A logged-in account's public file at <x-path>/<id[0]>/<id[1]>/<id without its first 2 characters>.json. Written only by movalu-ws.",
+  "description": "A logged-in account's public file at <x-path>/<id[0]>/<id[1]>/<id without its first 2 characters>.json.",
   "x-path": "data/accounts",
   "type": "object",
   "additionalProperties": false,
@@ -19,7 +19,7 @@
       "const": "0.0.1"
     },
     "name": {
-      "description": "The name the person chose; shown instead of the login name. Same rules as profileNameSchema in @movalution/contracts.",
+      "description": "The name the person chose.",
       "type": "string",
       "minLength": 1,
       "maxLength": 50,

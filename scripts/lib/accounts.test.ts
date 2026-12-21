@@ -41,10 +41,11 @@ describe('createAccount', () => {
     })
   })
 
-  it('never overwrites an existing account', async () => {
-    await createAccount(rootDir, ID, 'First', 'fi***t@e***.com')
-    await assert.rejects(createAccount(rootDir, ID, 'Second', 'se***d@e***.com'), /Account already exists/)
-    assert.equal((await read(accountFile(ID))).name, 'First')
+  it('on an existing account changes only the name and the mask', async () => {
+    const file = await createAccount(rootDir, ID, 'First', 'fi***t@e***.com')
+    const stored = await read(file)
+    assert.equal(await createAccount(rootDir, ID, ' Second ', 'se***d@e***.com'), file)
+    assert.deepEqual(await read(file), { ...stored, name: 'Second', emailMask: 'se***d@e***.com' })
   })
 
   it('rejects a name the schema forbids and writes nothing', async () => {

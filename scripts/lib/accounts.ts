@@ -4,7 +4,6 @@ import { Ajv2020 } from 'ajv/dist/2020.js'
 import type { MovalutionAccount } from '../../types/generated/account.js'
 import accountSchema from '../../schemas/account.schema.json' with { type: 'json' }
 
-/** movalu-ws's account id: a hex HMAC-SHA256. */
 const ACCOUNT_ID = /^[0-9a-f]{64}$/
 
 const validate = new Ajv2020({ allErrors: true }).addKeyword('x-path').compile(accountSchema)
@@ -15,7 +14,7 @@ export const accountFile = (accountId: string) => {
   return path.join(accountSchema['x-path'], accountId[0], accountId[1], `${accountId.slice(2)}.json`)
 }
 
-/** Writes a new account file under `rootDir`; never overwrites one. Returns its repo-relative path. */
+/** Writes a new account file under `rootDir`; when it exists, only its name and mask change. Returns its repo-relative path. */
 export const createAccount = async (rootDir: string, accountId: string, name: string, emailMask: string) => {
   const file = accountFile(accountId)
   const account: MovalutionAccount = {
@@ -27,10 +26,12 @@ export const createAccount = async (rootDir: string, accountId: string, name: st
   if (!validate(account)) throw new Error(`Invalid account\n${JSON.stringify(validate.errors, null, 2)}`)
 
   await fs.mkdir(path.join(rootDir, path.dirname(file)), { recursive: true })
-  await fs.writeFile(path.join(rootDir, file), JSON.stringify(account, null, 2) + '\n', { flag: 'wx' }).catch((error) => {
-    if (error.code === 'EEXIST') throw new Error(`Account already exists: ${file}`)
+  try {
+    await fs.writeFile(path.join(rootDir, file), JSON.stringify(account, null, 2) + '\n', { flag: 'wx' })
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'EEXIST') return updateAccountName(rootDir, accountId, name, emailMask)
     throw error
-  })
+  }
   return file
 }
 

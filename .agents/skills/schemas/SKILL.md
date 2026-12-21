@@ -26,6 +26,5 @@ description: Use when changing abetka's JSON Schemas, the shape of abetka.json, 
   generated types from `types/generated/` (git-ignored, never edited by hand).
 - **`abetka.json` is generated and committed — never edit it by hand.** Pass a release version as
   `pnpm build -- 1.0.0`; without it the version is `draft`.
-- **`abetka.json` is a public contract.** the Movalution server serves it as is (`GET /abetka`)
-  and outside tools are meant to consume it. A change to its shape needs a `schemaVersion` bump and
+- **`abetka.json` is a public contract.** outside tools are meant to consume it. A change to its shape needs a `schemaVersion` bump and
   the user's agreement.

@@ -11,6 +11,7 @@
     "schema:lint": "tsx scripts/schema-lint.ts",
     "account:create": "tsx scripts/create-account.ts",
     "account:name": "tsx scripts/update-account-name.ts",
+    "apply": "tsx scripts/apply.ts",
     "test": "tsx --test \"scripts/**/*.test.ts\""
   },
   "license": "ISC",
@@ -23,10 +24,10 @@
   },
   "type": "module",
   "devDependencies": {
-    "@types/node": "^25.9.1",
+    "@types/node": "^26.6.12",
     "ajv": "^8.20.0",
-    "json-schema-to-typescript": "^15.0.4",
-    "tsx": "^4.22.3",
+    "json-schema-to-typescript": "^16.0.0",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3"
   }
 }
