@@ -15,9 +15,15 @@ pnpm install
 pnpm build                 # validate all letter files and regenerate abetka.json (version defaults to "draft")
 pnpm build -- 1.0.0        # build with an explicit semver abetkaVersion
 pnpm types:generate        # regenerate types/generated/*.ts from the JSON Schemas
+pnpm schema:bump           # after a hand-edited schema: next major schemaVersion, types, lint (--fix)
+pnpm schema:lint           # check data files against the schemas; --fix repairs what it can
+pnpm account:create <accountId> <name> <emailMask>   # new account file
+pnpm account:name <accountId> <name> <emailMask>     # change the name, store the current mask
+pnpm test                  # unit tests
 ```
 
-There are no tests or linters configured. Validation happens inside `pnpm build` via Ajv.
+Unit tests: `pnpm test` (`node:test` via `tsx`, files `scripts/**/*.test.ts`). Validation happens via Ajv
+inside `pnpm build` and `pnpm schema:lint`.
 
 ## Architecture / data flow
 
@@ -62,9 +68,10 @@ log holds, how votes become a winner: the community decides).
 
 Decided, not built yet; the file's structure is open and will change — ask before shaping it.
 
-- **One file per logged-in account** in the draft, named `<AccountId>.json` (the HMAC id from
-  movalu-ws). Proposed home: `data/accounts/<first 2 characters of the id>/<AccountId>.json`, so no
-  folder grows too large.
+- **One file per logged-in account** in the draft (the HMAC id from movalu-ws): the id's first two
+  characters are two folders and the rest is the file name, so `qweasd…` is
+  `data/accounts/q/w/easd….json`. No folder grows too large; the id is the path without
+  slashes. Shape: `schemas/account.schema.json` (a first draft).
 - It holds the person's display name, the masked email and, later, their votes by letter. Files are
   written by the server's write process (movalu-ws), never by hand.
 - **Public on purpose — that is how votes are verifiable.** A person votes, opens their file here
@@ -99,7 +106,8 @@ Decided, not built yet; ask before filling a gap. What becomes of a proposal is 
 - Variant ids are kebab-case (`^[a-z0-9][a-z0-9-]*$`), e.g. `yi`, `latin-i-diaeresis`.
 - The build fails on duplicate source letters and on a `defaultVariantId` that doesn't match any variant — mapping conflicts (e.g. the contested `Ґ`/`Г` → `G` question) are meant to be surfaced, not silently resolved.
 - Git history is treated as the project's decision memory: changes to letters, variants, and defaults should leave a clear, explainable trace.
-- ESM throughout (`"type": "module"`); scripts run via `tsx`.
+- ESM throughout (`"type": "module"`); scripts run via `tsx` and use top-level `await`, with no
+  `main()` wrapper.
 
 ## Git
 

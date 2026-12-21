@@ -27,7 +27,7 @@ const assertValid: <T>(validate: ValidateFunction<T>, value: unknown, label: str
 const main = async () => {
   const ajv = new Ajv2020({
     allErrors: true
-  })
+  }).addKeyword('x-path')
 
   const validateLetter: ValidateFunction<MovalutionLetterSource> = ajv.compile<MovalutionLetterSource>(letterSchema)
   const validateAbetka: ValidateFunction<MovalutionAbetka> = ajv.compile<MovalutionAbetka>(abetkaSchema)

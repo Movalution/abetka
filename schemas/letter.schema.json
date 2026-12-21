@@ -1,6 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Movalution Letter Source",
+  "x-path": "data/letters",
   "type": "object",
   "additionalProperties": false,
   "required": [

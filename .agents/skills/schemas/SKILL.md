@@ -4,10 +4,24 @@ description: Use when changing abetka's JSON Schemas, the shape of abetka.json, 
 ---
 
 - `schemas/letter.schema.json` shapes the source files; `schemas/abetka.schema.json` shapes the
-  public output. Both are JSON Schema draft 2020-12.
-- **Both pin `schemaVersion` as a const**, and the output schema pins `conversion`
-  (`uk-cyrl` → `uk-movalution-latn`). `scripts/build.ts` reads these consts from the schema, so a
-  version bump is a schema edit only.
+  public output; `schemas/account.schema.json` shapes the account files. All are JSON Schema
+  draft 2020-12.
+- **Every schema pins `schemaVersion` as a const.** The alphabet's two (`abetka`, `letter`) share one
+  version, the tag's major; `account.schema.json` has its own, since accounts never tag.
+- **The output schema pins `conversion`** (`uk-cyrl` → `uk-movalution-latn`). `scripts/build.ts`
+  reads these consts from the schema. Every data file carries its schema's `schemaVersion`.
+- **A schema change is edited by hand, then `pnpm schema:bump`** (`scripts/bump-schema.ts`): it
+  moves the two alphabet schemas to the next major (`X.0.0`), regenerates the types and lints the data. It
+  refuses while any data file is still on an older version (finish the last bump first).
+- **Every schema in `schemas/` names its data in `x-path`:** a file or a directory (all `*.json`
+  in it, nested too), from the repo root. A new schema needs it, or the lint fails. Ajv knows the
+  keyword only where it is registered (`addKeyword('x-path')` in `scripts/build.ts` and
+  `scripts/schema-lint.ts`).
+- **`pnpm schema:lint`** (`scripts/schema-lint.ts`) checks every schema's data against it;
+  `--fix` (also `pnpm schema:bump --fix`) sets `schemaVersion`, drops properties the schema no
+  longer has and fills new ones from their `default`. A new required property without a
+  `default` can't be fixed: give it one or edit the files. Code reading a removed property
+  (`scripts/build.ts`) still has to change by hand.
 - After any schema change run `pnpm types:generate` before `pnpm build`: `build.ts` imports the
   generated types from `types/generated/` (git-ignored, never edited by hand).
 - **`abetka.json` is generated and committed — never edit it by hand.** Pass a release version as
