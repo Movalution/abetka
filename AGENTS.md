@@ -1,5 +1,11 @@
 # abetka — Movalution alphabet data
 
+**Start here:**
+
+- **Building a tool that uses the alphabet** (a converter, an extension, a website): read
+  `docs/using-the-alphabet.md`. It is all you need; the rest of this file is not for you.
+- **Changing this repository:** read on.
+
 ## What this project is
 
 `abetka` is the foundation repository of **Movalution**, an open-source, community-driven project exploring a Latin-based writing system for Ukrainian. It is primarily a **data repository**: per-letter JSON source files are validated against JSON Schemas and compiled into a single public alphabet file, `abetka.json`, intended for consumption by websites, converters, browser extensions, and other tools.
@@ -105,6 +111,12 @@ Decided, not built yet; ask before filling a gap. What becomes of a proposal is 
 - Adding the first variant for a letter = adding one file to `data/letters/` matching `letter.schema.json`, then running `pnpm alphabet:build`. Variants are 1–8 characters.
 - Variant ids are kebab-case (`^[a-z0-9][a-z0-9-]*$`), e.g. `yi`, `latin-i-diaeresis`.
 - The build fails on a letter that is not in `data/uk-cyrl.json`, on two files for one letter and on a repeated variant id. Mapping conflicts (e.g. the contested `Ґ`/`Г` → `G` question) are meant to be surfaced, not silently resolved.
+- **Never put a branch name in a link or an address:** `main` goes away (Releases). Inside the
+  repository use relative links; from outside use `HEAD`, which GitHub resolves to the default branch
+  (`raw.githubusercontent.com/Movalution/abetka/HEAD/abetka.json`).
+- **`README.md` is for people:** what the repository is for and how to work with it. Never describe
+  its current state there (what exists, what is missing or not decided yet); that goes stale. Agents
+  get only a link to their instructions.
 - Git history is treated as the project's decision memory: changes to letters and variants should leave a clear, explainable trace.
 - ESM throughout (`"type": "module"`); scripts run via `tsx` and use top-level `await`, with no
   `main()` wrapper.
