@@ -31,7 +31,8 @@ commands run and `type.ts` lie directly in that folder; the code they import goe
 shares; the rest import types from it.
 
 Unit tests: `pnpm test` (`node:test` via `tsx`, files `scripts/tests/*.test.ts`). Validation happens via Ajv
-inside `pnpm alphabet:build` and `pnpm data:check`.
+inside `pnpm alphabet:build` and `pnpm data:check`. CI (`.github/workflows/ci.yml`) runs all of these on
+every push and pull request, and fails when the committed `abetka.json` is not what the build gives.
 
 ## Architecture / data flow
 
