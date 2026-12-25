@@ -16,7 +16,5 @@ export const buildAlphabet = (letters: CasePair[], chosen: ChosenVariants): Alph
     return resolve(other, [...path, letter.lower])
   }
 
-  return letters
-    .filter(({ lower }) => chosen.has(lower))
-    .map((source) => ({ source, target: resolve(source) }))
+  return letters.filter(({ lower }) => chosen.has(lower)).map((source) => ({ source, target: resolve(source) }))
 }

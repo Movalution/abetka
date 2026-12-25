@@ -5,10 +5,7 @@
     "outDir": "./dist",
     "rootDir": ".",
     "strict": true,
-    "types": [
-      "node"
-    ],
-    "esModuleInterop": true,
+    "types": ["node"],
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "rewriteRelativeImportExtensions": true,
@@ -17,11 +14,6 @@
     "removeComments": true,
     "resolveJsonModule": true
   },
-  "include": [
-    "scripts/**/*", 
-    "types/**/*"
-  ],
-  "exclude": [
-    "node_modules"
-  ]
+  "include": ["scripts/**/*", "types/**/*"],
+  "exclude": ["node_modules"]
 }

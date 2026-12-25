@@ -5,12 +5,7 @@
   "description": "The replacements people proposed for one letter of data/uk-cyrl.json.",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "$schema",
-    "schemaVersion",
-    "letter",
-    "variants"
-  ],
+  "required": ["$schema", "schemaVersion", "letter", "variants"],
   "properties": {
     "$schema": {
       "type": "string"
@@ -36,13 +31,9 @@
     "variant": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "id"
-      ],
+      "required": ["id"],
       "if": {
-        "required": [
-          "sameAs"
-        ]
+        "required": ["sameAs"]
       },
       "then": {
         "properties": {
@@ -51,15 +42,10 @@
         }
       },
       "else": {
-        "required": [
-          "lower",
-          "upper"
-        ]
+        "required": ["lower", "upper"]
       },
       "dependentRequired": {
-        "hiddenIssue": [
-          "hidden"
-        ]
+        "hiddenIssue": ["hidden"]
       },
       "properties": {
         "id": {

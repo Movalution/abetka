@@ -12,4 +12,6 @@ they use.
 | `pnpm data:fix` | the same, and repairs what it can | a person |
 | `pnpm schema:types` | generates the TypeScript types from the schemas | a person, after changing a schema; CI |
 | `pnpm schema:bump` | moves the alphabet's schemas to the next major version | a person, after changing a schema |
+| `pnpm code:lint` | looks for mistakes in the code | a person; CI |
+| `pnpm code:format` | formats the code and the schemas; `--check` only reports | a person; CI with `--check` |
 | `pnpm test` | runs the tests in `tests/` | a person; CI |

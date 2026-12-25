@@ -1,6 +1,8 @@
 {
   "name": "abetka",
   "version": "0.0.1",
+  "license": "SEE LICENSE IN README.md",
+  "type": "module",
   "scripts": {
     "alphabet:build": "tsx scripts/alphabet/build.ts",
     "accounts:apply": "tsx scripts/accounts/apply.ts",
@@ -8,22 +10,24 @@
     "data:fix": "tsx scripts/data/check.ts --fix",
     "schema:types": "json2ts -i 'schemas/*.json' -o types/generated/",
     "schema:bump": "tsx scripts/schema/bump.ts && pnpm schema:types && pnpm data:check",
+    "code:lint": "oxlint",
+    "code:format": "oxfmt",
     "test": "tsx --test 'scripts/tests/*.test.ts'"
   },
-  "license": "SEE LICENSE IN README.md",
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "ajv": "^8.20.0",
+    "json-schema-to-typescript": "^16.0.0",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3"
+  },
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
       "version": "^12.0.0",
       "onFail": "download"
     }
-  },
-  "type": "module",
-  "devDependencies": {
-    "@types/node": "^26.6.12",
-    "ajv": "^8.20.0",
-    "json-schema-to-typescript": "^16.0.0",
-    "tsx": "^4.23.16",
-    "typescript": "^6.0.3"
   }
 }

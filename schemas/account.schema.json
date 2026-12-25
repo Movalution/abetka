@@ -5,11 +5,7 @@
   "x-path": "data/accounts",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "$schema",
-    "schemaVersion",
-    "emailMask"
-  ],
+  "required": ["$schema", "schemaVersion", "emailMask"],
   "properties": {
     "$schema": {
       "type": "string"

@@ -28,6 +28,12 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Format
+        run: pnpm code:format --check
+
+      - name: Lint
+        run: pnpm code:lint
+
       - name: Generate types
         run: pnpm schema:types
 

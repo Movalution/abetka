@@ -29,7 +29,8 @@ export const createAccount = async (rootDir: string, accountId: string, name: st
   try {
     await fs.writeFile(path.join(rootDir, file), JSON.stringify(account, null, 2) + '\n', { flag: 'wx' })
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'EEXIST') return updateAccountName(rootDir, accountId, name, emailMask)
+    if ((error as NodeJS.ErrnoException).code === 'EEXIST')
+      return updateAccountName(rootDir, accountId, name, emailMask)
     throw error
   }
   return file

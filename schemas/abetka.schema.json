@@ -5,14 +5,7 @@
   "description": "Public generated alphabet file for Movalution.",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "$schema",
-    "schemaVersion",
-    "abetkaVersion",
-    "conversion",
-    "alphabet",
-    "map"
-  ],
+  "required": ["$schema", "schemaVersion", "abetkaVersion", "conversion", "alphabet", "map"],
   "properties": {
     "$schema": {
       "type": "string",
@@ -29,10 +22,7 @@
     "conversion": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "from",
-        "to"
-      ],
+      "required": ["from", "to"],
       "properties": {
         "from": {
           "type": "string",
@@ -68,10 +58,7 @@
     "letterMapping": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "source",
-        "target"
-      ],
+      "required": ["source", "target"],
       "properties": {
         "source": {
           "$ref": "#/$defs/casePair"
@@ -84,10 +71,7 @@
     "casePair": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "lower",
-        "upper"
-      ],
+      "required": ["lower", "upper"],
       "properties": {
         "lower": {
           "type": "string",

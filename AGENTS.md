@@ -22,6 +22,8 @@ pnpm alphabet:build             # validate the letter files and regenerate abetk
 pnpm alphabet:build 1.0.0       # the same with an explicit semver abetkaVersion
 pnpm data:check                 # check the data files against the schemas
 pnpm test                       # unit tests
+pnpm code:lint                  # oxlint
+pnpm code:format                # oxfmt; run it after every task, CI fails on unformatted files
 ```
 
 **`scripts/README.md` lists every command, what it does and which process runs it.** A new command is
@@ -121,6 +123,8 @@ Decided, not built yet; ask before filling a gap. What becomes of a proposal is 
 - **`README.md` is for people:** what the repository is for and how to work with it. Never describe
   its current state there (what exists, what is missing or not decided yet); that goes stale. Agents
   get only a link to their instructions.
+- **The formatter skips `data/` and `abetka.json`** (`.oxfmtrc.json`): scripts write them, and a style of
+  its own would fail CI on ordinary data changes.
 - Git history is treated as the project's decision memory: changes to letters and variants should leave a clear, explainable trace.
 - ESM throughout (`"type": "module"`); scripts run via `tsx` and use top-level `await`, with no
   `main()` wrapper.
