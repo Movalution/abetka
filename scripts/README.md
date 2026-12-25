@@ -13,5 +13,3 @@ they use.
 | `pnpm schema:types` | generates the TypeScript types from the schemas | a person, after changing a schema |
 | `pnpm schema:bump` | moves the alphabet's schemas to the next major version | a person, after changing a schema |
 | `pnpm test` | runs the tests in `tests/` | a person; later CI |
-
-`pnpm apply` is the old name of `accounts:apply`. It stays until every application uses the new one.

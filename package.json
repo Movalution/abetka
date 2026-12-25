@@ -8,8 +8,7 @@
     "data:fix": "tsx scripts/data/check.ts --fix",
     "schema:types": "json2ts -i 'schemas/*.json' -o types/generated/",
     "schema:bump": "tsx scripts/schema/bump.ts && pnpm schema:types && pnpm data:check",
-    "test": "tsx --test 'scripts/tests/*.test.ts'",
-    "apply": "tsx scripts/accounts/apply.ts"
+    "test": "tsx --test 'scripts/tests/*.test.ts'"
   },
   "license": "SEE LICENSE IN README.md",
   "devEngines": {
