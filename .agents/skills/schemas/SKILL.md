@@ -15,7 +15,7 @@ description: Use when changing abetka's JSON Schemas, the shape of abetka.json, 
   refuses while any data file is still on an older version (finish the last bump first).
 - **Every schema in `schemas/` names its data in `x-path`:** a file or a directory (all `*.json`
   in it, nested too), from the repo root. A new schema needs it, or the lint fails. Ajv knows the
-  keyword only where it is registered (`addKeyword('x-path')` in `scripts/alphabet/lib/validator.ts` and
+  keyword only where it is registered (`addKeyword('x-path')` in `scripts/lib/validator.ts` and
   `scripts/data/check.ts`).
 - **`pnpm data:check`** (`scripts/data/check.ts`) checks every schema's data against it;
   `pnpm data:fix` (also `pnpm schema:bump --fix`) sets `schemaVersion`, drops properties the schema no

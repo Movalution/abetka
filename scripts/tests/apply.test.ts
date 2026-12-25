@@ -4,10 +4,13 @@ import os from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, it } from 'node:test'
 import { accountFile } from '../accounts/lib/files.ts'
-import { apply } from '../accounts/lib/batch.ts'
+import { commands } from '../accounts/lib/commands.ts'
+import { runBatch } from '../lib/batch.ts'
 
 const A = `ab${'0'.repeat(62)}`
 const B = `cd${'0'.repeat(62)}`
+
+const apply = (root: string, batch: unknown) => runBatch(root, batch, commands)
 
 let rootDir: string
 beforeEach(async () => {
@@ -64,8 +67,8 @@ describe('apply', () => {
       { ok: false, error: 'Unknown command: letter:delete' },
       { ok: false, error: 'account:create takes 3 arguments' },
       { ok: false, error: 'Not a { command, args } item' },
-      { ok: false, error: 'Not a { command, args } item' },
-      { ok: false, error: 'Not a { command, args } item' }
+      { ok: false, error: 'Not a { command, … } item' },
+      { ok: false, error: 'Not a { command, … } item' }
     ])
     await assert.rejects(fs.access(path.join(rootDir, 'data')))
   })

@@ -16,6 +16,9 @@ regenerated `abetka.json` with it (schemas skill).
 - **Removing a letter is a variant too:** `sameAs` names the Ukrainian letter to write instead (`ґ` as
   `г`), and the letter then becomes whatever that one becomes (`scripts/alphabet/lib/mapping.ts`). It
   competes with the Latin variants; a removal without a replacement is not possible.
+- **Add a variant with `pnpm -s letters:apply`** (`scripts/README.md`): it creates the file when needed and
+  refuses a wrong or repeated proposal. A new action is a file in `scripts/letters/lib/` and a line in
+  `commands.ts` there.
 - **The first variant that is not hidden goes into `abetka.json`.** Add a new proposal at the end of
   the list, so it changes nothing by itself; moving one to the top is a community decision.
 - **Never delete a variant or reuse its id:** votes point at it. `hidden: true` takes it out of use,
@@ -27,7 +30,7 @@ regenerated `abetka.json` with it (schemas skill).
 ## What the build checks — and what it doesn't
 
 `scripts/alphabet/build.ts` fails on schema errors, on a file that is not named after its
-letter, on a repeated variant id, on a wrong `sameAs` and on letters that replace each other in a
+letter, on a repeated id or replacement, on a wrong `sameAs` and on letters that replace each other in a
 circle. It does **not** check:
 
 - that a variant has no Cyrillic lookalikes (`а` for `a`) — verify it yourself;

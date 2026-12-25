@@ -28,7 +28,8 @@ pnpm code:format                # oxfmt; run it after every task, CI fails on un
 
 **`scripts/README.md` lists every command, what it does and which process runs it.** A new command is
 named `what:action`, lives in `scripts/<what>/` and gets a row there. Only the files that
-commands run and `type.ts` lie directly in that folder; the code they import goes into its `lib/`.
+commands run and `type.ts` lie directly in that folder; the code they import goes into its `lib/`, or
+into `scripts/lib/` when several folders share it.
 **`type.ts` is the only file that imports from `types/generated/`** and declares every type its folder
 shares; the rest import types from it.
 
@@ -114,7 +115,7 @@ Decided, not built yet; ask before filling a gap. What becomes of a proposal is 
 
 - **abetka knows nothing about the apps that use it** (a server, a website): never name them in
   code, schemas, skills or docs here. Scripts take plain arguments or JSON and print results.
-- Adding the first variant for a letter = adding one file to `data/letters/` matching `letter.schema.json`, then running `pnpm alphabet:build`. Variants are 1–8 characters.
+- Adding the first variant for a letter = adding one file to `data/letters/` matching `letter.schema.json` (`pnpm -s letters:apply` does it), then running `pnpm alphabet:build`. Variants are 1–8 characters.
 - Variant ids are kebab-case (`^[a-z0-9][a-z0-9-]*$`), e.g. `yi`, `latin-i-diaeresis`.
 - The build fails on a file that is not named after its letter and on a repeated variant id. Mapping conflicts (e.g. the contested `Ґ`/`Г` → `G` question) are meant to be surfaced, not silently resolved.
 - **Never put a branch name in a link or an address:** `main` goes away (Releases). Inside the

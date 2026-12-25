@@ -6,6 +6,7 @@
   "scripts": {
     "alphabet:build": "tsx scripts/alphabet/build.ts",
     "accounts:apply": "tsx scripts/accounts/apply.ts",
+    "letters:apply": "tsx scripts/letters/apply.ts",
     "data:check": "tsx scripts/data/check.ts",
     "data:fix": "tsx scripts/data/check.ts --fix",
     "schema:types": "json2ts -i 'schemas/*.json' -o types/generated/",

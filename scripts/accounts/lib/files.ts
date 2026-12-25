@@ -1,12 +1,12 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import { Ajv2020 } from 'ajv/dist/2020.js'
 import type { Account } from '../type.ts'
 import accountSchema from '../../../schemas/account.schema.json' with { type: 'json' }
+import { validator } from '../../lib/validator.ts'
 
 const ACCOUNT_ID = /^[0-9a-f]{64}$/
 
-const validate = new Ajv2020({ allErrors: true }).addKeyword('x-path').compile(accountSchema)
+const validateAccount = validator<Account>(accountSchema)
 
 /** Repo-relative path of an account's file. */
 export const accountFile = (accountId: string) => {
@@ -23,7 +23,7 @@ export const createAccount = async (rootDir: string, accountId: string, name: st
     name: name.trim(),
     emailMask: emailMask.trim()
   }
-  if (!validate(account)) throw new Error(`Invalid account\n${JSON.stringify(validate.errors, null, 2)}`)
+  validateAccount(account, 'account')
 
   await fs.mkdir(path.join(rootDir, path.dirname(file)), { recursive: true })
   try {
@@ -43,7 +43,7 @@ export const updateAccountName = async (rootDir: string, accountId: string, name
     throw error
   })
   const account: Account = { ...JSON.parse(text), name: name.trim(), emailMask: emailMask.trim() }
-  if (!validate(account)) throw new Error(`Invalid account\n${JSON.stringify(validate.errors, null, 2)}`)
+  validateAccount(account, 'account')
 
   await fs.writeFile(path.join(rootDir, file), JSON.stringify(account, null, 2) + '\n')
   return file

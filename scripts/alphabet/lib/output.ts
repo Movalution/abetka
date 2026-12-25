@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises'
 import type { Abetka, Alphabet } from '../type.ts'
 import abetkaSchema from '../../../schemas/abetka.schema.json' with { type: 'json' }
-import { validator } from './validator.ts'
+import { validator } from '../../lib/validator.ts'
 
 const ABETKA_FILE = new URL('../../../abetka.json', import.meta.url)
 
