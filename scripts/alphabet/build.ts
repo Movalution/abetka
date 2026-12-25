@@ -2,14 +2,14 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Ajv2020, type ValidateFunction } from 'ajv/dist/2020.js'
-import type { MovalutionAbetka } from '../types/generated/abetka.js'
-import type { MovalutionLetterSource, Variant } from '../types/generated/letter.js'
-import abetkaSchema from '../schemas/abetka.schema.json' with { type: 'json' }
-import letterSchema from '../schemas/letter.schema.json' with { type: 'json' }
-import ukCyrl from '../data/uk-cyrl.json' with { type: 'json' }
-import { buildAlphabet } from './lib/alphabet.ts'
+import type { MovalutionAbetka } from '../../types/generated/abetka.schema.js'
+import type { MovalutionLetterSource, Variant } from '../../types/generated/letter.schema.js'
+import abetkaSchema from '../../schemas/abetka.schema.json' with { type: 'json' }
+import letterSchema from '../../schemas/letter.schema.json' with { type: 'json' }
+import ukCyrl from '../../data/uk-cyrl.json' with { type: 'json' }
+import { buildAlphabet } from './mapping.ts'
 
-const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 
 const readJson = async <T>(filePath: string) => {
   const content = await fs.readFile(filePath, 'utf8')

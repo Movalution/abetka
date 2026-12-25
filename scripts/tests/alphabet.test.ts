@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import ukCyrl from '../../data/uk-cyrl.json' with { type: 'json' }
-import type { Variant } from '../../types/generated/letter.js'
-import { buildAlphabet } from '../lib/alphabet.ts'
+import type { Variant } from '../../types/generated/letter.schema.js'
+import { buildAlphabet } from '../alphabet/mapping.ts'
 
 const h: Variant = { id: 'h', lower: 'h', upper: 'H' }
 const asHe: Variant = { id: 'as-he', sameAs: 'г' }

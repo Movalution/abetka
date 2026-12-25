@@ -1,0 +1,15 @@
+# Scripts
+
+A command is named `what:action`, and its code is in the folder of the same name.
+
+| Command | What it does | Who runs it |
+| --- | --- | --- |
+| `pnpm alphabet:build` | builds `abetka.json` from the letters, the proposed variants and, later, the votes | a person; later a scheduled job |
+| `pnpm -s accounts:apply < batch.json` | writes a batch of changes to the account files and prints a result per item | an application |
+| `pnpm data:check` | checks the files in `data/` and `abetka.json` against the schemas | a person; later CI |
+| `pnpm data:fix` | the same, and repairs what it can | a person |
+| `pnpm schema:types` | generates the TypeScript types from the schemas | a person, after changing a schema |
+| `pnpm schema:bump` | moves the alphabet's schemas to the next major version | a person, after changing a schema |
+| `pnpm test` | runs the tests in `tests/` | a person; later CI |
+
+`pnpm apply` is the old name of `accounts:apply`. It stays until every application uses the new one.

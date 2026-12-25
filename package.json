@@ -2,17 +2,14 @@
   "name": "abetka",
   "version": "0.0.1",
   "scripts": {
-    "types:generate:abetka": "json2ts -i schemas/abetka.schema.json -o types/generated/abetka.ts",
-    "types:generate:letter": "json2ts -i schemas/letter.schema.json -o types/generated/letter.ts",
-    "types:generate:account": "json2ts -i schemas/account.schema.json -o types/generated/account.ts",
-    "types:generate": "pnpm types:generate:abetka && pnpm types:generate:letter && pnpm types:generate:account",
-    "build": " tsx scripts/build.ts",
-    "schema:bump": "tsx scripts/bump-schema.ts && pnpm types:generate && pnpm schema:lint",
-    "schema:lint": "tsx scripts/schema-lint.ts",
-    "account:create": "tsx scripts/create-account.ts",
-    "account:name": "tsx scripts/update-account-name.ts",
-    "apply": "tsx scripts/apply.ts",
-    "test": "tsx --test \"scripts/**/*.test.ts\""
+    "alphabet:build": "tsx scripts/alphabet/build.ts",
+    "accounts:apply": "tsx scripts/accounts/apply.ts",
+    "data:check": "tsx scripts/data/check.ts",
+    "data:fix": "tsx scripts/data/check.ts --fix",
+    "schema:types": "json2ts -i 'schemas/*.json' -o types/generated/",
+    "schema:bump": "tsx scripts/schema/bump.ts && pnpm schema:types && pnpm data:check",
+    "test": "tsx --test 'scripts/tests/*.test.ts'",
+    "apply": "tsx scripts/accounts/apply.ts"
   },
   "license": "SEE LICENSE IN README.md",
   "devEngines": {

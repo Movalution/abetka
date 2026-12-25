@@ -1,5 +1,5 @@
-import type { CasePair, LetterMapping } from '../../types/generated/abetka.js'
-import type { Variant } from '../../types/generated/letter.js'
+import type { CasePair, LetterMapping } from '../../types/generated/abetka.schema.js'
+import type { Variant } from '../../types/generated/letter.schema.js'
 
 /** `winners` is keyed by the lowercase letter; a letter without a winner is left out of the result. */
 export const buildAlphabet = (letters: CasePair[], winners: Map<string, Variant>): LetterMapping[] => {

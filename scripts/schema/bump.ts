@@ -2,7 +2,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const schemaFiles = ['schemas/abetka.schema.json', 'schemas/letter.schema.json']
 const SCHEMA_CONST = /("schemaVersion":\s*\{[^}]*?"const":\s*")(\d+\.\d+\.\d+)(")/
 const DATA_VERSION = /("schemaVersion":\s*")(\d+\.\d+\.\d+)(")/
@@ -28,7 +28,7 @@ const current = readVersion(contents[0], SCHEMA_CONST, schemaFiles[0])
 files.forEach(({ file, pattern }, i) => {
   const version = readVersion(contents[i], pattern, file)
   if (version !== current) {
-    throw new Error(`${file}: schemaVersion ${version}, expected ${current} — finish with pnpm schema:lint --fix`)
+    throw new Error(`${file}: schemaVersion ${version}, expected ${current} — finish with pnpm data:fix`)
   }
 })
 

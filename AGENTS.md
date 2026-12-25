@@ -12,34 +12,32 @@ Uses **pnpm** (declared in `devEngines`; auto-downloaded on mismatch).
 
 ```sh
 pnpm install
-pnpm build                 # validate all letter files and regenerate abetka.json (version defaults to "draft")
-pnpm build -- 1.0.0        # build with an explicit semver abetkaVersion
-pnpm types:generate        # regenerate types/generated/*.ts from the JSON Schemas
-pnpm schema:bump           # after a hand-edited schema: next major schemaVersion, types, lint (--fix)
-pnpm schema:lint           # check data files against the schemas; --fix repairs what it can
-pnpm account:create <accountId> <name> <emailMask>   # new account file
-pnpm account:name <accountId> <name> <emailMask>     # change the name, store the current mask
-pnpm -s apply < batch.json                           # run a JSON batch of the commands above; prints a result per item
-pnpm test                  # unit tests
+pnpm alphabet:build             # validate the letter files and regenerate abetka.json (version "draft")
+pnpm alphabet:build 1.0.0       # the same with an explicit semver abetkaVersion
+pnpm data:check                 # check the data files against the schemas
+pnpm test                       # unit tests
 ```
 
+**`scripts/README.md` lists every command, what it does and which process runs it.** A new command is
+named `what:action`, lives in `scripts/<what>/` and gets a row there.
+
 Unit tests: `pnpm test` (`node:test` via `tsx`, files `scripts/tests/*.test.ts`). Validation happens via Ajv
-inside `pnpm build` and `pnpm schema:lint`.
+inside `pnpm alphabet:build` and `pnpm data:check`.
 
 ## Architecture / data flow
 
 ```
-schemas/letter.schema.json ──json2ts──▶ types/generated/letter.ts
-schemas/abetka.schema.json ──json2ts──▶ types/generated/abetka.ts
+schemas/letter.schema.json ──json2ts──▶ types/generated/letter.schema.d.ts
+schemas/abetka.schema.json ──json2ts──▶ types/generated/abetka.schema.d.ts
                                               │
 data/uk-cyrl.json ───┐                        │
-data/letters/*.json ─┴▶ scripts/build.ts ─────┴──▶ abetka.json (committed)
+data/letters/*.json ─┴▶ pnpm alphabet:build ──┴──▶ abetka.json (committed)
 ```
 
 1. **`data/uk-cyrl.json`** — the constant: the 33 letters of the Ukrainian alphabet, in order. **`data/letters/`** — the variants people proposed, one file per letter, named `<lower><Upper>.json`. A letter nobody proposed anything for needs no file.
 2. **`schemas/`** — JSON Schema (draft 2020-12) definitions for letter source files and the generated output. Both schemas pin `schemaVersion: "0.0.1"` as a const; the abetka schema also pins `conversion` to `uk-cyrl → uk-movalution-latn`.
-3. **`scripts/build.ts`** — goes through `data/uk-cyrl.json`, takes each letter's variants that are not `hidden`, picks the winner and writes the `alphabet` array and the flat char-to-string `map` to `abetka.json`, both validated. A letter without a winner is left out, so converters keep it Cyrillic. Votes are not counted yet, so nothing wins (`pickWinner`).
-4. **`types/generated/`** — TypeScript types generated from the schemas; do not edit by hand. Regenerate with `pnpm types:generate` after any schema change, since `build.ts` imports these types.
+3. **`scripts/alphabet/build.ts`** — goes through `data/uk-cyrl.json`, takes each letter's variants that are not `hidden`, picks the winner and writes the `alphabet` array and the flat char-to-string `map` to `abetka.json`, both validated. A letter without a winner is left out, so converters keep it Cyrillic. Votes are not counted yet, so nothing wins (`pickWinner`).
+4. **`types/generated/`** — TypeScript types generated from the schemas; do not edit by hand. Regenerate with `pnpm schema:types` after any schema change, since `build.ts` imports these types.
 5. **`abetka.json`** — the generated public artifact, committed to the repo. Never edit it directly; change the letter files or schemas and rebuild.
 
 ## Releases (decided, not built yet)
@@ -74,7 +72,7 @@ Decided, not built yet; the file's structure is open and will change — ask bef
   `data/accounts/q/w/easd….json`. No folder grows too large; the id is the path without
   slashes. Shape: `schemas/account.schema.json` (a first draft).
 - It holds the person's display name, the masked email and, later, their votes by letter. Files are
-  written only through the account scripts (`pnpm -s apply`), never by hand.
+  written only through `pnpm -s accounts:apply`, never by hand.
 - **Public on purpose — that is how votes are verifiable.** A person votes, opens their file here
   and sees the vote counted; they recognise it by their email mask. The id reveals nothing
   about the person. Withdrawing a vote is a change in the same file.
@@ -104,7 +102,7 @@ Decided, not built yet; ask before filling a gap. What becomes of a proposal is 
 
 - **abetka knows nothing about the apps that use it** (a server, a website): never name them in
   code, schemas, skills or docs here. Scripts take plain arguments or JSON and print results.
-- Adding the first variant for a letter = adding one file to `data/letters/` matching `letter.schema.json`, then running `pnpm build`. Variants are 1–8 characters.
+- Adding the first variant for a letter = adding one file to `data/letters/` matching `letter.schema.json`, then running `pnpm alphabet:build`. Variants are 1–8 characters.
 - Variant ids are kebab-case (`^[a-z0-9][a-z0-9-]*$`), e.g. `yi`, `latin-i-diaeresis`.
 - The build fails on a letter that is not in `data/uk-cyrl.json`, on two files for one letter and on a repeated variant id. Mapping conflicts (e.g. the contested `Ґ`/`Г` → `G` question) are meant to be surfaced, not silently resolved.
 - Git history is treated as the project's decision memory: changes to letters and variants should leave a clear, explainable trace.

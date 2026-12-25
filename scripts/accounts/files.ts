@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { Ajv2020 } from 'ajv/dist/2020.js'
-import type { MovalutionAccount } from '../../types/generated/account.js'
+import type { MovalutionAccount } from '../../types/generated/account.schema.js'
 import accountSchema from '../../schemas/account.schema.json' with { type: 'json' }
 
 const ACCOUNT_ID = /^[0-9a-f]{64}$/

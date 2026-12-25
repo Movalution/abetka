@@ -3,8 +3,8 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, it } from 'node:test'
-import { accountFile } from '../lib/accounts.ts'
-import { apply } from '../lib/apply.ts'
+import { accountFile } from '../accounts/files.ts'
+import { apply } from '../accounts/batch.ts'
 
 const A = `ab${'0'.repeat(62)}`
 const B = `cd${'0'.repeat(62)}`

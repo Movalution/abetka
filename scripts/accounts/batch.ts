@@ -1,4 +1,4 @@
-import { createAccount, updateAccountName } from './accounts.ts'
+import { createAccount, updateAccountName } from './files.ts'
 
 /** One change; other fields are ignored. */
 export interface ApplyItem {

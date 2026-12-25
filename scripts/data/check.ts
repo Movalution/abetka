@@ -3,7 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Ajv2020, type ErrorObject } from 'ajv/dist/2020.js'
 
-const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const fix = process.argv.includes('--fix')
 
 /** Each schema names, in `x-path`, the file or directory (searched recursively) of JSON built on it. */
@@ -82,6 +82,6 @@ for (const { file: schemaFile, schema, target } of await readSchemas()) {
   }
 }
 
-if (fixable > 0) console.log(`\n${fixable} file(s) can be fixed: pnpm schema:lint --fix`)
+if (fixable > 0) console.log(`\n${fixable} file(s) can be fixed: pnpm data:fix`)
 if (broken > 0) console.log(`\n${broken} file(s) need a hand edit or a schema default`)
 if (broken + fixable > 0) process.exit(1)
