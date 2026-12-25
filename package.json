@@ -14,7 +14,7 @@
     "apply": "tsx scripts/apply.ts",
     "test": "tsx --test \"scripts/**/*.test.ts\""
   },
-  "license": "ISC",
+  "license": "SEE LICENSE IN README.md",
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
