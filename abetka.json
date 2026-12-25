@@ -6,6 +6,44 @@
     "from": "uk-cyrl",
     "to": "uk-movalution-latn"
   },
-  "alphabet": [],
-  "map": {}
+  "alphabet": [
+    {
+      "source": {
+        "lower": "а",
+        "upper": "А"
+      },
+      "target": {
+        "lower": "a",
+        "upper": "A"
+      }
+    },
+    {
+      "source": {
+        "lower": "ґ",
+        "upper": "Ґ"
+      },
+      "target": {
+        "lower": "g",
+        "upper": "G"
+      }
+    },
+    {
+      "source": {
+        "lower": "ї",
+        "upper": "Ї"
+      },
+      "target": {
+        "lower": "yi",
+        "upper": "Yi"
+      }
+    }
+  ],
+  "map": {
+    "а": "a",
+    "А": "A",
+    "ґ": "g",
+    "Ґ": "G",
+    "ї": "yi",
+    "Ї": "Yi"
+  }
 }

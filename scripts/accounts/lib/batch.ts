@@ -1,14 +1,7 @@
+import type { ApplyItem, ApplyResult, Command } from '../type.ts'
 import { createAccount, updateAccountName } from './files.ts'
 
-/** One change; other fields are ignored. */
-export interface ApplyItem {
-  command: string
-  args: string[]
-}
-
-export type ApplyResult = { ok: true; file: string } | { ok: false; error: string }
-
-const commands: Record<string, (rootDir: string, args: string[]) => Promise<string>> = {
+const commands: Record<string, Command> = {
   'account:create': (rootDir, [accountId, name, emailMask]) => createAccount(rootDir, accountId, name, emailMask),
   'account:name': (rootDir, [accountId, name, emailMask]) => updateAccountName(rootDir, accountId, name, emailMask)
 }

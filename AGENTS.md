@@ -25,7 +25,10 @@ pnpm test                       # unit tests
 ```
 
 **`scripts/README.md` lists every command, what it does and which process runs it.** A new command is
-named `what:action`, lives in `scripts/<what>/` and gets a row there.
+named `what:action`, lives in `scripts/<what>/` and gets a row there. Only the files that
+commands run and `type.ts` lie directly in that folder; the code they import goes into its `lib/`.
+**`type.ts` is the only file that imports from `types/generated/`** and declares every type its folder
+shares; the rest import types from it.
 
 Unit tests: `pnpm test` (`node:test` via `tsx`, files `scripts/tests/*.test.ts`). Validation happens via Ajv
 inside `pnpm alphabet:build` and `pnpm data:check`.
@@ -42,7 +45,7 @@ data/letters/*.json ─┴▶ pnpm alphabet:build ──┴──▶ abetka.json
 
 1. **`data/uk-cyrl.json`** — the constant: the 33 letters of the Ukrainian alphabet, in order. **`data/letters/`** — the variants people proposed, one file per letter, named `<lower><Upper>.json`. A letter nobody proposed anything for needs no file.
 2. **`schemas/`** — JSON Schema (draft 2020-12) definitions for letter source files and the generated output. Both schemas pin `schemaVersion: "0.0.1"` as a const; the abetka schema also pins `conversion` to `uk-cyrl → uk-movalution-latn`.
-3. **`scripts/alphabet/build.ts`** — goes through `data/uk-cyrl.json`, takes each letter's variants that are not `hidden`, picks the winner and writes the `alphabet` array and the flat char-to-string `map` to `abetka.json`, both validated. A letter without a winner is left out, so converters keep it Cyrillic. Votes are not counted yet, so nothing wins (`pickWinner`).
+3. **`scripts/alphabet/build.ts`** — goes through `data/uk-cyrl.json`, finds each letter's file by its name, takes the first variant that is not `hidden` and writes the `alphabet` array and the flat char-to-string `map` to `abetka.json`, both validated. A letter without a file or a variant is left out, so converters keep it Cyrillic. Until votes are counted, the order in the file decides.
 4. **`types/generated/`** — TypeScript types generated from the schemas; do not edit by hand. Regenerate with `pnpm schema:types` after any schema change, since `build.ts` imports these types.
 5. **`abetka.json`** — the generated public artifact, committed to the repo. Never edit it directly; change the letter files or schemas and rebuild.
 
@@ -110,7 +113,7 @@ Decided, not built yet; ask before filling a gap. What becomes of a proposal is 
   code, schemas, skills or docs here. Scripts take plain arguments or JSON and print results.
 - Adding the first variant for a letter = adding one file to `data/letters/` matching `letter.schema.json`, then running `pnpm alphabet:build`. Variants are 1–8 characters.
 - Variant ids are kebab-case (`^[a-z0-9][a-z0-9-]*$`), e.g. `yi`, `latin-i-diaeresis`.
-- The build fails on a letter that is not in `data/uk-cyrl.json`, on two files for one letter and on a repeated variant id. Mapping conflicts (e.g. the contested `Ґ`/`Г` → `G` question) are meant to be surfaced, not silently resolved.
+- The build fails on a file that is not named after its letter and on a repeated variant id. Mapping conflicts (e.g. the contested `Ґ`/`Г` → `G` question) are meant to be surfaced, not silently resolved.
 - **Never put a branch name in a link or an address:** `main` goes away (Releases). Inside the
   repository use relative links; from outside use `HEAD`, which GitHub resolves to the default branch
   (`raw.githubusercontent.com/Movalution/abetka/HEAD/abetka.json`).

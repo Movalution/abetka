@@ -14,9 +14,10 @@ regenerated `abetka.json` with it (schemas skill).
 - Variant ids are kebab-case (`^[a-z0-9][a-z0-9-]*$`), named after the spelling or the character
   (`yi`, `latin-i-diaeresis`).
 - **Removing a letter is a variant too:** `sameAs` names the Ukrainian letter to write instead (`ґ` as
-  `г`), and the letter then becomes whatever that one becomes (`scripts/alphabet/mapping.ts`). It
+  `г`), and the letter then becomes whatever that one becomes (`scripts/alphabet/lib/mapping.ts`). It
   competes with the Latin variants; a removal without a replacement is not possible.
-- **The file does not say who wins:** votes will (`scripts/alphabet/build.ts` → `pickWinner`).
+- **The first variant that is not hidden goes into `abetka.json`.** Add a new proposal at the end of
+  the list, so it changes nothing by itself; moving one to the top is a community decision.
 - **Never delete a variant or reuse its id:** votes point at it. `hidden: true` takes it out of use,
   with the issue that asked for it in `hiddenIssue`; dropping both brings it back. Hiding is a
   community decision (`AGENTS.md`).
@@ -25,9 +26,9 @@ regenerated `abetka.json` with it (schemas skill).
 
 ## What the build checks — and what it doesn't
 
-`scripts/alphabet/build.ts` fails on schema errors, on a letter that is not in `data/uk-cyrl.json`, on two
-files for one letter, on a repeated variant id, on a wrong `sameAs` and on winners that replace each
-other in a circle. It does **not** check:
+`scripts/alphabet/build.ts` fails on schema errors, on a file that is not named after its
+letter, on a repeated variant id, on a wrong `sameAs` and on letters that replace each other in a
+circle. It does **not** check:
 
 - that a variant has no Cyrillic lookalikes (`а` for `a`) — verify it yourself;
 - that two letters map to the same **target** (`Г` and `Ґ` both to `G`). The manifesto
