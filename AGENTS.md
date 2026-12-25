@@ -23,7 +23,7 @@ pnpm -s apply < batch.json                           # run a JSON batch of the c
 pnpm test                  # unit tests
 ```
 
-Unit tests: `pnpm test` (`node:test` via `tsx`, files `scripts/**/*.test.ts`). Validation happens via Ajv
+Unit tests: `pnpm test` (`node:test` via `tsx`, files `scripts/tests/*.test.ts`). Validation happens via Ajv
 inside `pnpm build` and `pnpm schema:lint`.
 
 ## Architecture / data flow
@@ -32,12 +32,13 @@ inside `pnpm build` and `pnpm schema:lint`.
 schemas/letter.schema.json ──json2ts──▶ types/generated/letter.ts
 schemas/abetka.schema.json ──json2ts──▶ types/generated/abetka.ts
                                               │
-data/letters/*.json ──▶ scripts/build.ts ─────┴──▶ abetka.json (committed)
+data/uk-cyrl.json ───┐                        │
+data/letters/*.json ─┴▶ scripts/build.ts ─────┴──▶ abetka.json (committed)
 ```
 
-1. **`data/letters/`** — one JSON file per Cyrillic letter, named `<lower><Upper>.json` (e.g. `аА.json`, `їЇ.json`). Each file gives the source letter (lower/upper, with explicit `U+XXXX` codePoints), one or more Latin `variants`, and a `defaultVariantId` selecting the currently-winning variant.
+1. **`data/uk-cyrl.json`** — the constant: the 33 letters of the Ukrainian alphabet, in order. **`data/letters/`** — the variants people proposed, one file per letter, named `<lower><Upper>.json`. A letter nobody proposed anything for needs no file.
 2. **`schemas/`** — JSON Schema (draft 2020-12) definitions for letter source files and the generated output. Both schemas pin `schemaVersion: "0.0.1"` as a const; the abetka schema also pins `conversion` to `uk-cyrl → uk-movalution-latn`.
-3. **`scripts/build.ts`** — reads all letter files (sorted), validates each against the letter schema with Ajv, resolves each letter's default variant, builds the `alphabet` array and the flat char-to-string `map`, rejects duplicate source letters, validates the result against the abetka schema, and writes `abetka.json` at the repo root.
+3. **`scripts/build.ts`** — goes through `data/uk-cyrl.json`, takes each letter's variants that are not `hidden`, picks the winner and writes the `alphabet` array and the flat char-to-string `map` to `abetka.json`, both validated. A letter without a winner is left out, so converters keep it Cyrillic. Votes are not counted yet, so nothing wins (`pickWinner`).
 4. **`types/generated/`** — TypeScript types generated from the schemas; do not edit by hand. Regenerate with `pnpm types:generate` after any schema change, since `build.ts` imports these types.
 5. **`abetka.json`** — the generated public artifact, committed to the repo. Never edit it directly; change the letter files or schemas and rebuild.
 
@@ -50,7 +51,7 @@ log holds, how votes become a winner: the community decides).
 - **The draft is the latest, current data:** `main` while the system is being built, a `draft`
   branch in production. It holds users' votes and proposed variants and the current period's
   statistics (a period is not necessarily a day). Today's letter
-  files and schemas are development data and will be rewritten (e.g. variants become optional).
+  files are development data.
 - **The alphabet starts empty of replacements:** the first release has only the Cyrillic letters.
   The rule for converters (to be documented): a letter with no variants is not
   replaced.
@@ -90,30 +91,30 @@ Decided, not built yet; ask before filling a gap. What becomes of a proposal is 
   duplicate is set aside or otherwise handled. It does an accepted one itself or hands it to
   another agent: a branch and a PR, which **only the repo owner merges**. After the merge an issue
   labelled for a new tag is opened, and the CI agent tags the release (minor).
-- **A variant in a letter's file keeps its history:** the issue that added it (if any), the issue
-  that removed it, and a status. A removed variant stays in the file with a removed status.
+- **A variant is never deleted from a letter's file:** `issue` is the issue that proposed it,
+  `hidden` takes it out of use and `hiddenIssue` is the issue that asked for it.
 - **One decision per person per letter:** a vote for an existing variant, their own variant, or
   removing the letter where the letter allows it; a new one replaces the old, whatever its kind.
   The account file holds it (with the issue number for a proposal) and never reflects the issue's
   fate (accepted, rejected, deleted); whoever wants it follows the issue.
-- Later, not decided: who sets a variant's status and when; whether a new letter's file keeps its
+- Later, not decided: who hides a variant and when; whether a new letter's file keeps its
   issue number; how a letter without variants looks in `abetka.json`.
 
 ## Conventions and constraints
 
 - **abetka knows nothing about the apps that use it** (a server, a website): never name them in
   code, schemas, skills or docs here. Scripts take plain arguments or JSON and print results.
-- Adding a letter = adding one file to `data/letters/` matching `letter.schema.json`, then running `pnpm build`. Every character value must carry its exact Unicode codePoints; source values are exactly 1 char, target values 1–8 chars.
+- Adding the first variant for a letter = adding one file to `data/letters/` matching `letter.schema.json`, then running `pnpm build`. Variants are 1–8 characters.
 - Variant ids are kebab-case (`^[a-z0-9][a-z0-9-]*$`), e.g. `yi`, `latin-i-diaeresis`.
-- The build fails on duplicate source letters and on a `defaultVariantId` that doesn't match any variant — mapping conflicts (e.g. the contested `Ґ`/`Г` → `G` question) are meant to be surfaced, not silently resolved.
-- Git history is treated as the project's decision memory: changes to letters, variants, and defaults should leave a clear, explainable trace.
+- The build fails on a letter that is not in `data/uk-cyrl.json`, on two files for one letter and on a repeated variant id. Mapping conflicts (e.g. the contested `Ґ`/`Г` → `G` question) are meant to be surfaced, not silently resolved.
+- Git history is treated as the project's decision memory: changes to letters and variants should leave a clear, explainable trace.
 - ESM throughout (`"type": "module"`); scripts run via `tsx` and use top-level `await`, with no
   `main()` wrapper.
 
 ## Git
 
 - Never stage files yourself. Ask the user to review and stage, then commit what they staged.
-- A commit that changes letters, variants or defaults explains what was decided and why.
+- A commit that changes letters or variants explains what was decided and why.
 
 ## Skills
 

@@ -1,39 +1,12 @@
 {
   "$schema": "../../schemas/letter.schema.json",
   "schemaVersion": "0.0.1",
-  "source": {
-    "lower": {
-      "value": "а",
-      "codePoints": [
-        "U+0430"
-      ]
-    },
-    "upper": {
-      "value": "А",
-      "codePoints": [
-        "U+0410"
-      ]
-    }
-  },
-  "defaultVisible": true,
-  "defaultVariantId": "default",
+  "letter": "а",
   "variants": [
     {
       "id": "default",
-      "target": {
-        "lower": {
-          "value": "a",
-          "codePoints": [
-            "U+0061"
-          ]
-        },
-        "upper": {
-          "value": "A",
-          "codePoints": [
-            "U+0041"
-          ]
-        }
-      }
+      "lower": "a",
+      "upper": "A"
     }
   ]
 }

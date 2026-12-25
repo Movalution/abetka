@@ -2,14 +2,13 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Movalution Letter Source",
   "x-path": "data/letters",
+  "description": "The replacements people proposed for one letter of data/uk-cyrl.json.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "$schema",
     "schemaVersion",
-    "source",
-    "defaultVisible",
-    "defaultVariantId",
+    "letter",
     "variants"
   ],
   "properties": {
@@ -20,121 +19,83 @@
       "type": "string",
       "const": "0.0.1"
     },
-    "source": {
-      "$ref": "#/$defs/sourcePair"
-    },
-    "defaultVisible": {
-      "type": "boolean"
-    },
-    "defaultVariantId": {
+    "letter": {
+      "description": "The lowercase letter, as in data/uk-cyrl.json.",
       "type": "string",
-      "pattern": "^[a-z0-9][a-z0-9-]*$"
+      "minLength": 1,
+      "maxLength": 1
     },
     "variants": {
       "type": "array",
-      "minItems": 1,
       "items": {
         "$ref": "#/$defs/variant"
       }
     }
   },
   "$defs": {
-    "sourcePair": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "lower",
-        "upper"
-      ],
-      "properties": {
-        "lower": {
-          "$ref": "#/$defs/sourceValue"
-        },
-        "upper": {
-          "$ref": "#/$defs/sourceValue"
-        }
-      }
-    },
-    "targetPair": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "lower",
-        "upper"
-      ],
-      "properties": {
-        "lower": {
-          "$ref": "#/$defs/targetValue"
-        },
-        "upper": {
-          "$ref": "#/$defs/targetValue"
-        }
-      }
-    },
-    "sourceValue": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "value",
-        "codePoints"
-      ],
-      "properties": {
-        "value": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 1
-        },
-        "codePoints": {
-          "type": "array",
-          "minItems": 1,
-          "maxItems": 1,
-          "items": {
-            "$ref": "#/$defs/unicodeCodePoint"
-          }
-        }
-      }
-    },
-    "targetValue": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "value",
-        "codePoints"
-      ],
-      "properties": {
-        "value": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 8
-        },
-        "codePoints": {
-          "type": "array",
-          "minItems": 1,
-          "maxItems": 8,
-          "items": {
-            "$ref": "#/$defs/unicodeCodePoint"
-          }
-        }
-      }
-    },
-    "unicodeCodePoint": {
-      "type": "string",
-      "pattern": "^U\\+[0-9A-F]{4,6}$"
-    },
     "variant": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "id",
-        "target"
+        "id"
       ],
+      "if": {
+        "required": [
+          "sameAs"
+        ]
+      },
+      "then": {
+        "properties": {
+          "lower": false,
+          "upper": false
+        }
+      },
+      "else": {
+        "required": [
+          "lower",
+          "upper"
+        ]
+      },
+      "dependentRequired": {
+        "hiddenIssue": [
+          "hidden"
+        ]
+      },
       "properties": {
         "id": {
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9-]*$"
         },
-        "target": {
-          "$ref": "#/$defs/targetPair"
+        "lower": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "upper": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "sameAs": {
+          "description": "Instead of lower and upper: the lowercase Ukrainian letter to write in place of this one.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1
+        },
+        "issue": {
+          "description": "The GitHub issue that proposed the variant.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "hidden": {
+          "description": "The variant is out: every script skips it. Absent on a variant in use.",
+          "type": "boolean",
+          "const": true
+        },
+        "hiddenIssue": {
+          "description": "The GitHub issue that asked to hide the variant.",
+          "type": "integer",
+          "minimum": 1
         }
       }
     }

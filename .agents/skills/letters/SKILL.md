@@ -1,29 +1,34 @@
 ---
 name: letters
-description: Use when adding a letter to the alphabet, adding or reviewing a proposed Latin variant, changing which variant wins, hiding or showing a letter, or explaining why a letter maps to what it does — anything in abetka's data/letters.
+description: Use when adding or reviewing a proposed Latin variant, removing a letter or replacing it with another one, hiding a variant or bringing it back, or explaining why a letter maps to what it does — anything in abetka's data/letters.
 ---
 
-One file per Cyrillic letter in `data/letters/`, named `<lower><Upper>.json`
-(`аА.json`), shaped by `schemas/letter.schema.json`. A letter with competing variants:
+A file in `data/letters/` holds the variants people proposed for one letter of
+`data/uk-cyrl.json`; it is named `<lower><Upper>.json` (`аА.json`) and shaped by
+`schemas/letter.schema.json`. No proposals, no file. A letter with competing variants:
 `data/letters/їЇ.json`. After any change run `pnpm build` and commit the
 regenerated `abetka.json` with it (schemas skill).
 
 ## Rules
 
-- Every character value carries its exact Unicode `codePoints` (`U+XXXX`). Source values are
-  exactly 1 character; target values 1–8.
 - Variant ids are kebab-case (`^[a-z0-9][a-z0-9-]*$`), named after the spelling or the character
   (`yi`, `latin-i-diaeresis`).
-- `defaultVariantId` picks the variant that goes into `abetka.json`; `defaultVisible: false` leaves
-  the letter out entirely. Both are community decisions (`AGENTS.md`).
+- **Removing a letter is a variant too:** `sameAs` names the Ukrainian letter to write instead (`ґ` as
+  `г`), and the letter then becomes whatever that one becomes (`scripts/lib/alphabet.ts`). It
+  competes with the Latin variants; a removal without a replacement is not possible.
+- **The file does not say who wins:** votes will (`scripts/build.ts` → `pickWinner`).
+- **Never delete a variant or reuse its id:** votes point at it. `hidden: true` takes it out of use,
+  with the issue that asked for it in `hiddenIssue`; dropping both brings it back. Hiding is a
+  community decision (`AGENTS.md`).
 - **A proposed variant is rejected** if it contains emoji, digits, Cyrillic, random symbols or spam
   (manifesto, *User-proposed variants*). Explain a rejection plainly.
 
 ## What the build checks — and what it doesn't
 
-`scripts/build.ts` fails on schema errors, on a `defaultVariantId` with no matching variant, and on
-two visible letters with the same **source** character. It does **not** check:
+`scripts/build.ts` fails on schema errors, on a letter that is not in `data/uk-cyrl.json`, on two
+files for one letter, on a repeated variant id, on a wrong `sameAs` and on winners that replace each
+other in a circle. It does **not** check:
 
-- that `codePoints` match `value` — verify them yourself;
-- that two visible letters map to the same **target** (`Г` and `Ґ` both to `G`). The manifesto
+- that a variant has no Cyrillic lookalikes (`а` for `a`) — verify it yourself;
+- that two letters map to the same **target** (`Г` and `Ґ` both to `G`). The manifesto
   requires such conflicts to be surfaced, not silently resolved: point them out to the user.

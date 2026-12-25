@@ -3,7 +3,7 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, it } from 'node:test'
-import { accountFile, createAccount, updateAccountName } from './accounts.ts'
+import { accountFile, createAccount, updateAccountName } from '../lib/accounts.ts'
 
 const ID = `ab${'0'.repeat(62)}`
 

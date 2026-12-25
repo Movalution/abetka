@@ -46,14 +46,12 @@
     },
     "alphabet": {
       "type": "array",
-      "minItems": 1,
       "items": {
         "$ref": "#/$defs/letterMapping"
       }
     },
     "map": {
       "type": "object",
-      "minProperties": 1,
       "propertyNames": {
         "type": "string",
         "minLength": 1,

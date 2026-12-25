@@ -3,9 +3,11 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Ajv2020, type ValidateFunction } from 'ajv/dist/2020.js'
 import type { MovalutionAbetka } from '../types/generated/abetka.js'
-import type { MovalutionLetterSource } from '../types/generated/letter.js'
+import type { MovalutionLetterSource, Variant } from '../types/generated/letter.js'
 import abetkaSchema from '../schemas/abetka.schema.json' with { type: 'json' }
 import letterSchema from '../schemas/letter.schema.json' with { type: 'json' }
+import ukCyrl from '../data/uk-cyrl.json' with { type: 'json' }
+import { buildAlphabet } from './lib/alphabet.ts'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -24,6 +26,9 @@ const assertValid: <T>(validate: ValidateFunction<T>, value: unknown, label: str
   }
 }
 
+/** Votes will pick the winner. They are not counted yet, so no letter is replaced. */
+const pickWinner = (_variants: Variant[]): Variant | undefined => undefined
+
 const main = async () => {
   const ajv = new Ajv2020({
     allErrors: true
@@ -33,53 +38,48 @@ const main = async () => {
   const validateAbetka: ValidateFunction<MovalutionAbetka> = ajv.compile<MovalutionAbetka>(abetkaSchema)
 
   const lettersDir = path.join(rootDir, 'data/letters')
-  const fileNames = await fs.readdir(lettersDir)
+  const fileNames = (await fs.readdir(lettersDir)).filter((fileName) => fileName.endsWith('.json')).sort()
 
-  console.log(`Found `, fileNames)
+  const variantsByLetter = new Map<string, Variant[]>()
 
-  const letterFiles = fileNames
-    .filter((fileName: string) => fileName.endsWith('.json'))
-    .sort()
+  for (const fileName of fileNames) {
+    const file = await readJson<unknown>(path.join(lettersDir, fileName))
 
-  const allLetters: MovalutionLetterSource[] = []
+    assertValid(validateLetter, file, `Invalid letter file: ${fileName}`)
 
-  for (const fileName of letterFiles) {
-    const filePath = path.join(lettersDir, fileName)
-    const letter = await readJson<unknown>(filePath)
-
-    assertValid(validateLetter, letter, `Invalid letter file: ${filePath}`)
-
-    allLetters.push(letter)
-  }
-
-  const letters = allLetters.filter((letter) => letter.defaultVisible)
-
-  const map: Record<string, string> = {}
-
-  for (const letter of letters) {
-    const selectedVariant = letter.variants.find((variant) => {
-      return variant.id === letter.defaultVariantId
-    })
-
-    if (!selectedVariant) {
-      throw new Error(`Default variant not found: ${letter.defaultVariantId}`)
+    if (!ukCyrl.some(({ lower }) => lower === file.letter)) {
+      throw new Error(`${fileName}: "${file.letter}" is not in data/uk-cyrl.json`)
     }
-
-    const sourceLower = letter.source.lower.value
-    const sourceUpper = letter.source.upper.value
-
-    const targetLower = selectedVariant.target.lower.value
-    const targetUpper = selectedVariant.target.upper.value
-
-    for (const sourceLetter of [sourceLower, sourceUpper]) {
-      if (sourceLetter in map) {
-        throw new Error(`Duplicate source letter: ${sourceLetter}`)
+    if (variantsByLetter.has(file.letter)) {
+      throw new Error(`${fileName}: another file already describes "${file.letter}"`)
+    }
+    if (new Set(file.variants.map(({ id }) => id)).size !== file.variants.length) {
+      throw new Error(`${fileName}: two variants share an id`)
+    }
+    for (const { id, sameAs } of file.variants) {
+      if (sameAs === undefined) continue
+      if (sameAs === file.letter || !ukCyrl.some(({ lower }) => lower === sameAs)) {
+        throw new Error(`${fileName}: "${id}" has a wrong sameAs "${sameAs}"`)
       }
     }
 
-    map[sourceLower] = targetLower
-    map[sourceUpper] = targetUpper
+    variantsByLetter.set(file.letter, file.variants)
   }
+
+  const winners = new Map<string, Variant>()
+
+  for (const [letter, variants] of variantsByLetter) {
+    const winner = pickWinner(variants.filter(({ hidden }) => !hidden))
+    if (winner) winners.set(letter, winner)
+  }
+
+  const alphabet = buildAlphabet(ukCyrl, winners)
+  const map = Object.fromEntries(
+    alphabet.flatMap(({ source, target }) => [
+      [source.lower, target.lower],
+      [source.upper, target.upper]
+    ])
+  )
 
   const abetka = {
     $schema: abetkaSchema.properties.$schema.const,
@@ -89,26 +89,7 @@ const main = async () => {
       from: abetkaSchema.properties.conversion.properties.from.const,
       to: abetkaSchema.properties.conversion.properties.to.const
     },
-    alphabet: letters.map((letter) => {
-      const selectedVariant = letter.variants.find((variant) => {
-        return variant.id === letter.defaultVariantId
-      })
-
-      if (!selectedVariant) {
-        throw new Error(`Default variant not found: ${letter.defaultVariantId}`)
-      }
-
-      return {
-        source: {
-          lower: letter.source.lower.value,
-          upper: letter.source.upper.value
-        },
-        target: {
-          lower: selectedVariant.target.lower.value,
-          upper: selectedVariant.target.upper.value
-        }
-      }
-    }),
+    alphabet,
     map
   }
 
